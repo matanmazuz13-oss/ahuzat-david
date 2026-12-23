@@ -254,8 +254,7 @@ $$("[data-open]").forEach((b) => (b.onclick = () => openLb(b.dataset.open.split(
 
 // ---------- the floors: a part of the drawing, and its photos ----------
 (() => {
-  const box = $(".fl-pic"), cap = $(".fl-cap"), txt = $(".fl-txt"), tabs = $(".fl-tabs"), parts = $$(".cut .lv");
-  tabs.innerHTML = Object.keys(FLOORS).map((k) => `<button type="button" data-lv="${k}">${esc(FLOORS[k][0])}</button>`).join("");
+  const box = $(".fl-pic"), cap = $(".fl-cap"), txt = $(".fl-txt"), name = $(".fl-name"), house = $(".cut-box");
   let lv = "in", at = 0, z = 0;
   const show = async (n) => {
     const list = FLOORS[lv][2], me = ++z; at = (n + list.length) % list.length;
@@ -269,13 +268,12 @@ $$("[data-open]").forEach((b) => (b.onclick = () => openLb(b.dataset.open.split(
     old.forEach((o) => o.remove());
   };
   const pick = (k) => {
-    lv = k; txt.textContent = FLOORS[k][1];
-    parts.forEach((g) => g.classList.toggle("on", g.dataset.lv === k));
-    $$("button", tabs).forEach((b) => b.setAttribute("aria-pressed", b.dataset.lv === k));
+    lv = k; name.textContent = FLOORS[k][0]; txt.textContent = FLOORS[k][1];
+    $$(".lv", house).forEach((g) => g.classList.toggle("on", g.dataset.lv === k));
+    $$(".pin", house).forEach((b) => b.setAttribute("aria-pressed", b.dataset.lv === k));
     show(0);
   };
-  parts.forEach((g) => g.addEventListener("click", () => pick(g.dataset.lv)));
-  tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.lv); });
+  house.addEventListener("click", (e) => { const p = e.target.closest("[data-lv]"); if (!p) return; house.classList.remove("hint"); if (p.dataset.lv !== lv) pick(p.dataset.lv); });
   box.addEventListener("click", (e) => {
     const d = e.target.closest("[data-d]"), zoom = e.target.closest(".slat-zoom");
     if (d) show(at + +d.dataset.d); else if (zoom) openLb(FLOORS[lv][2], at, zoom);
